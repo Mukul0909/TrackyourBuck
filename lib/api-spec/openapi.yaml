@@ -3,20 +3,30 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Spending Tracker API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: transactions
+    description: Expense transactions
+  - name: budgets
+    description: Budget management
+  - name: categories
+    description: Expense categories
+  - name: summary
+    description: Analytics and summaries
+  - name: export
+    description: Data export
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +34,406 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /transactions:
+    get:
+      operationId: listTransactions
+      tags: [transactions]
+      summary: List transactions with filters
+      parameters:
+        - name: month
+          in: query
+          schema:
+            type: ["string", "null"]
+          description: Filter by month (YYYY-MM)
+        - name: category
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: paymentMethod
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: search
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: minAmount
+          in: query
+          schema:
+            type: ["number", "null"]
+        - name: maxAmount
+          in: query
+          schema:
+            type: ["number", "null"]
+        - name: startDate
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: endDate
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: tags
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: page
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: limit
+          in: query
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: List of transactions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransactionList"
+    post:
+      operationId: createTransaction
+      tags: [transactions]
+      summary: Create a new expense
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransactionInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+
+  /transactions/{id}:
+    get:
+      operationId: getTransaction
+      tags: [transactions]
+      summary: Get a single transaction
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Transaction
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+    put:
+      operationId: updateTransaction
+      tags: [transactions]
+      summary: Update a transaction
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransactionUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+    delete:
+      operationId: deleteTransaction
+      tags: [transactions]
+      summary: Delete a transaction
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteResult"
+
+  /budgets:
+    get:
+      operationId: listBudgets
+      tags: [budgets]
+      summary: List all budgets
+      parameters:
+        - name: month
+          in: query
+          schema:
+            type: ["string", "null"]
+          description: Filter by month (YYYY-MM)
+      responses:
+        "200":
+          description: List of budgets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Budget"
+    post:
+      operationId: createBudget
+      tags: [budgets]
+      summary: Create or update a budget
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BudgetInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Budget"
+
+  /budgets/{id}:
+    delete:
+      operationId: deleteBudget
+      tags: [budgets]
+      summary: Delete a budget
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteResult"
+
+  /categories:
+    get:
+      operationId: listCategories
+      tags: [categories]
+      summary: List all categories
+      responses:
+        "200":
+          description: List of categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Category"
+    post:
+      operationId: createCategory
+      tags: [categories]
+      summary: Create a custom category
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CategoryInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Category"
+
+  /categories/{id}:
+    put:
+      operationId: updateCategory
+      tags: [categories]
+      summary: Update a category
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CategoryUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Category"
+    delete:
+      operationId: deleteCategory
+      tags: [categories]
+      summary: Delete a category
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteResult"
+
+  /summary/monthly:
+    get:
+      operationId: getMonthlySummary
+      tags: [summary]
+      summary: Get monthly spending summary
+      parameters:
+        - name: month
+          in: query
+          schema:
+            type: ["string", "null"]
+          description: Month (YYYY-MM), defaults to current month
+      responses:
+        "200":
+          description: Monthly summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MonthlySummary"
+
+  /summary/category:
+    get:
+      operationId: getCategorySummary
+      tags: [summary]
+      summary: Per-category breakdown for a month
+      parameters:
+        - name: month
+          in: query
+          schema:
+            type: ["string", "null"]
+      responses:
+        "200":
+          description: Category breakdown
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CategorySummary"
+
+  /summary/trends:
+    get:
+      operationId: getTrends
+      tags: [summary]
+      summary: Month-over-month trend data
+      parameters:
+        - name: months
+          in: query
+          schema:
+            type: ["integer", "null"]
+          description: Number of months to include (default 6)
+      responses:
+        "200":
+          description: Trend data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MonthTrend"
+
+  /summary/daily:
+    get:
+      operationId: getDailySpend
+      tags: [summary]
+      summary: Daily spend breakdown for a month
+      parameters:
+        - name: month
+          in: query
+          schema:
+            type: ["string", "null"]
+      responses:
+        "200":
+          description: Daily spending
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DailySpend"
+
+  /export/csv:
+    get:
+      operationId: exportCsv
+      tags: [export]
+      summary: Export transactions as CSV
+      parameters:
+        - name: month
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: startDate
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: endDate
+          in: query
+          schema:
+            type: ["string", "null"]
+      responses:
+        "200":
+          description: CSV file
+          content:
+            text/csv:
+              schema:
+                type: string
+
+  /export/excel:
+    get:
+      operationId: exportExcel
+      tags: [export]
+      summary: Export transactions as Excel
+      parameters:
+        - name: month
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: startDate
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: endDate
+          in: query
+          schema:
+            type: ["string", "null"]
+      responses:
+        "200":
+          description: Excel file
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +444,220 @@ components:
       required:
         - status
 
+    Transaction:
+      type: object
+      required: [id, amount, category, date, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        amount:
+          type: number
+        category:
+          type: string
+        date:
+          type: string
+        description:
+          type: ["string", "null"]
+        paymentMethod:
+          type: ["string", "null"]
+        tags:
+          type: ["string", "null"]
+        isRecurring:
+          type: boolean
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    TransactionInput:
+      type: object
+      required: [amount, category, date]
+      properties:
+        amount:
+          type: number
+        category:
+          type: string
+        date:
+          type: string
+        description:
+          type: ["string", "null"]
+        paymentMethod:
+          type: ["string", "null"]
+        tags:
+          type: ["string", "null"]
+        isRecurring:
+          type: boolean
+
+    TransactionUpdate:
+      type: object
+      properties:
+        amount:
+          type: ["number", "null"]
+        category:
+          type: ["string", "null"]
+        date:
+          type: ["string", "null"]
+        description:
+          type: ["string", "null"]
+        paymentMethod:
+          type: ["string", "null"]
+        tags:
+          type: ["string", "null"]
+        isRecurring:
+          type: ["boolean", "null"]
+
+    TransactionList:
+      type: object
+      required: [data, total, page, limit]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Transaction"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+
+    Budget:
+      type: object
+      required: [id, amount, month]
+      properties:
+        id:
+          type: integer
+        category:
+          type: ["string", "null"]
+        amount:
+          type: number
+        month:
+          type: string
+
+    BudgetInput:
+      type: object
+      required: [amount, month]
+      properties:
+        category:
+          type: ["string", "null"]
+        amount:
+          type: number
+        month:
+          type: string
+
+    Category:
+      type: object
+      required: [id, name, icon, color, isDefault]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        icon:
+          type: string
+        color:
+          type: string
+        isDefault:
+          type: boolean
+        isHidden:
+          type: boolean
+
+    CategoryInput:
+      type: object
+      required: [name, icon, color]
+      properties:
+        name:
+          type: string
+        icon:
+          type: string
+        color:
+          type: string
+
+    CategoryUpdate:
+      type: object
+      properties:
+        name:
+          type: ["string", "null"]
+        icon:
+          type: ["string", "null"]
+        color:
+          type: ["string", "null"]
+        isHidden:
+          type: ["boolean", "null"]
+
+    MonthlySummary:
+      type: object
+      required: [month, totalSpent, transactionCount, topCategories, biggestTransactions, averageDailySpend, budgetTotal, budgetSpent]
+      properties:
+        month:
+          type: string
+        totalSpent:
+          type: number
+        transactionCount:
+          type: integer
+        averageDailySpend:
+          type: number
+        budgetTotal:
+          type: number
+        budgetSpent:
+          type: number
+        topCategories:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategorySummary"
+        biggestTransactions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Transaction"
+
+    CategorySummary:
+      type: object
+      required: [category, total, count, percentage, icon, color]
+      properties:
+        category:
+          type: string
+        total:
+          type: number
+        count:
+          type: integer
+        percentage:
+          type: number
+        icon:
+          type: string
+        color:
+          type: string
+        budgetAmount:
+          type: ["number", "null"]
+
+    MonthTrend:
+      type: object
+      required: [month, total, transactionCount]
+      properties:
+        month:
+          type: string
+        total:
+          type: number
+        transactionCount:
+          type: integer
+        byCategory:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategorySummary"
+
+    DailySpend:
+      type: object
+      required: [date, total, count]
+      properties:
+        date:
+          type: string
+        total:
+          type: number
+        count:
+          type: integer
+
+    DeleteResult:
+      type: object
+      required: [success]
+      properties:
+        success:
+          type: boolean
