@@ -15,6 +15,9 @@ export interface MonthlySummary {
   averageDailySpend: number;
   budgetTotal: number;
   budgetSpent: number;
+  totalIncome: number;
+  netSavings: number;
+  savingsRate: number;
   topCategories: CategorySummary[];
   biggestTransactions: Transaction[];
 }

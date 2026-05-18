@@ -121,6 +121,9 @@ export interface MonthlySummary {
   averageDailySpend: number;
   budgetTotal: number;
   budgetSpent: number;
+  totalIncome: number;
+  netSavings: number;
+  savingsRate: number;
   topCategories: CategorySummary[];
   biggestTransactions: Transaction[];
 }
@@ -136,6 +139,47 @@ export interface DailySpend {
   date: string;
   total: number;
   count: number;
+}
+
+export interface IncomeEntry {
+  id: number;
+  amount: number;
+  source: string;
+  date: string;
+  /** @nullable */
+  description?: string | null;
+  isRecurring: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface IncomeInput {
+  amount: number;
+  source: string;
+  date: string;
+  /** @nullable */
+  description?: string | null;
+  isRecurring?: boolean;
+}
+
+export interface IncomeUpdate {
+  /** @nullable */
+  amount?: number | null;
+  /** @nullable */
+  source?: string | null;
+  /** @nullable */
+  date?: string | null;
+  /** @nullable */
+  description?: string | null;
+  /** @nullable */
+  isRecurring?: boolean | null;
+}
+
+export interface IncomeList {
+  data: IncomeEntry[];
+  total: number;
+  page: number;
+  limit: number;
 }
 
 export interface RecurringPattern {
@@ -239,6 +283,22 @@ export type GetDailySpendParams = {
  * @nullable
  */
 month?: string | null;
+};
+
+export type ListIncomeParams = {
+/**
+ * Filter by month (YYYY-MM)
+ * @nullable
+ */
+month?: string | null;
+/**
+ * @nullable
+ */
+page?: number | null;
+/**
+ * @nullable
+ */
+limit?: number | null;
 };
 
 export type GetRecurringPatternsParams = {

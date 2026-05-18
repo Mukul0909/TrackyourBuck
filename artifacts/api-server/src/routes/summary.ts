@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { gte, lte, and, sql, desc } from "drizzle-orm";
-import { db, transactionsTable, budgetsTable, categoriesTable } from "@workspace/db";
+import { db, transactionsTable, budgetsTable, categoriesTable, incomeTable } from "@workspace/db";
 import {
   GetMonthlySummaryQueryParams,
   GetCategorySummaryQueryParams,
@@ -59,6 +59,17 @@ router.get("/summary/monthly", async (req, res): Promise<void> => {
     budgets.filter((b) => b.category != null).map((b) => [b.category!, Number(b.amount)])
   );
 
+  const incomeEntries = await db
+    .select()
+    .from(incomeTable)
+    .where(
+      and(
+        gte(incomeTable.date, start),
+        lte(incomeTable.date, end)
+      )
+    );
+
+  const totalIncome = incomeEntries.reduce((sum, e) => sum + Number(e.amount), 0);
   const totalSpent = txns.reduce((sum, t) => sum + Number(t.amount), 0);
   const transactionCount = txns.length;
 
@@ -106,6 +117,9 @@ router.get("/summary/monthly", async (req, res): Promise<void> => {
       updatedAt: t.updatedAt.toISOString(),
     }));
 
+  const netSavings = totalIncome - totalSpent;
+  const savingsRate = totalIncome > 0 ? (netSavings / totalIncome) * 100 : 0;
+
   res.json({
     month,
     totalSpent,
@@ -113,6 +127,9 @@ router.get("/summary/monthly", async (req, res): Promise<void> => {
     averageDailySpend,
     budgetTotal: overallBudget ? Number(overallBudget.amount) : 0,
     budgetSpent: totalSpent,
+    totalIncome,
+    netSavings,
+    savingsRate,
     topCategories,
     biggestTransactions,
   });

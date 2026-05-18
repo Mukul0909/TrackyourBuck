@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { Download, Upload, Moon, Sun, Monitor } from "lucide-react";
+import { Download, Upload, Moon, Sun, Monitor, Trash2 } from "lucide-react";
 
 export default function Settings() {
   const { theme, setTheme } = useTheme();

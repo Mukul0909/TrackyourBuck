@@ -381,6 +381,92 @@ paths:
                 items:
                   $ref: "#/components/schemas/DailySpend"
 
+  /income:
+    get:
+      operationId: listIncome
+      tags: [transactions]
+      summary: List income entries
+      parameters:
+        - name: month
+          in: query
+          schema:
+            type: ["string", "null"]
+          description: Filter by month (YYYY-MM)
+        - name: page
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: limit
+          in: query
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: List of income entries
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IncomeList"
+    post:
+      operationId: createIncome
+      tags: [transactions]
+      summary: Create an income entry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IncomeInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IncomeEntry"
+
+  /income/{id}:
+    put:
+      operationId: updateIncome
+      tags: [transactions]
+      summary: Update an income entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IncomeUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IncomeEntry"
+    delete:
+      operationId: deleteIncome
+      tags: [transactions]
+      summary: Delete an income entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteResult"
+
   /summary/recurring:
     get:
       operationId: getRecurringPatterns
@@ -608,7 +694,7 @@ components:
 
     MonthlySummary:
       type: object
-      required: [month, totalSpent, transactionCount, topCategories, biggestTransactions, averageDailySpend, budgetTotal, budgetSpent]
+      required: [month, totalSpent, transactionCount, topCategories, biggestTransactions, averageDailySpend, budgetTotal, budgetSpent, totalIncome, netSavings, savingsRate]
       properties:
         month:
           type: string
@@ -621,6 +707,12 @@ components:
         budgetTotal:
           type: number
         budgetSpent:
+          type: number
+        totalIncome:
+          type: number
+        netSavings:
+          type: number
+        savingsRate:
           type: number
         topCategories:
           type: array
@@ -674,6 +766,71 @@ components:
         total:
           type: number
         count:
+          type: integer
+
+    IncomeEntry:
+      type: object
+      required: [id, amount, source, date, isRecurring, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        amount:
+          type: number
+        source:
+          type: string
+        date:
+          type: string
+        description:
+          type: ["string", "null"]
+        isRecurring:
+          type: boolean
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    IncomeInput:
+      type: object
+      required: [amount, source, date]
+      properties:
+        amount:
+          type: number
+        source:
+          type: string
+        date:
+          type: string
+        description:
+          type: ["string", "null"]
+        isRecurring:
+          type: boolean
+
+    IncomeUpdate:
+      type: object
+      properties:
+        amount:
+          type: ["number", "null"]
+        source:
+          type: ["string", "null"]
+        date:
+          type: ["string", "null"]
+        description:
+          type: ["string", "null"]
+        isRecurring:
+          type: ["boolean", "null"]
+
+    IncomeList:
+      type: object
+      required: [data, total, page, limit]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/IncomeEntry"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
           type: integer
 
     RecurringPattern:

@@ -242,6 +242,9 @@ export const GetMonthlySummaryResponse = zod.object({
   "averageDailySpend": zod.number(),
   "budgetTotal": zod.number(),
   "budgetSpent": zod.number(),
+  "totalIncome": zod.number(),
+  "netSavings": zod.number(),
+  "savingsRate": zod.number(),
   "topCategories": zod.array(zod.object({
   "category": zod.string(),
   "total": zod.number(),
@@ -322,6 +325,83 @@ export const GetDailySpendResponseItem = zod.object({
   "count": zod.number()
 })
 export const GetDailySpendResponse = zod.array(GetDailySpendResponseItem)
+
+
+/**
+ * @summary List income entries
+ */
+export const ListIncomeQueryParams = zod.object({
+  "month": zod.coerce.string().nullish().describe('Filter by month (YYYY-MM)'),
+  "page": zod.coerce.number().nullish(),
+  "limit": zod.coerce.number().nullish()
+})
+
+export const ListIncomeResponse = zod.object({
+  "data": zod.array(zod.object({
+  "id": zod.number(),
+  "amount": zod.number(),
+  "source": zod.string(),
+  "date": zod.string(),
+  "description": zod.string().nullish(),
+  "isRecurring": zod.boolean(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})),
+  "total": zod.number(),
+  "page": zod.number(),
+  "limit": zod.number()
+})
+
+
+/**
+ * @summary Create an income entry
+ */
+export const CreateIncomeBody = zod.object({
+  "amount": zod.number(),
+  "source": zod.string(),
+  "date": zod.string(),
+  "description": zod.string().nullish(),
+  "isRecurring": zod.boolean().optional()
+})
+
+
+/**
+ * @summary Update an income entry
+ */
+export const UpdateIncomeParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateIncomeBody = zod.object({
+  "amount": zod.number().nullish(),
+  "source": zod.string().nullish(),
+  "date": zod.string().nullish(),
+  "description": zod.string().nullish(),
+  "isRecurring": zod.boolean().nullish()
+})
+
+export const UpdateIncomeResponse = zod.object({
+  "id": zod.number(),
+  "amount": zod.number(),
+  "source": zod.string(),
+  "date": zod.string(),
+  "description": zod.string().nullish(),
+  "isRecurring": zod.boolean(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+
+
+/**
+ * @summary Delete an income entry
+ */
+export const DeleteIncomeParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const DeleteIncomeResponse = zod.object({
+  "success": zod.boolean()
+})
 
 
 /**

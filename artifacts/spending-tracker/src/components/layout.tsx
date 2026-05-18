@@ -7,7 +7,8 @@ import {
   Tags, 
   Settings, 
   Plus,
-  RefreshCw
+  RefreshCw,
+  TrendingUp
 } from "lucide-react";
 import { QuickExpenseModal } from "./quick-expense";
 import { Button } from "./ui/button";
@@ -16,6 +17,7 @@ const navItems = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
   { href: "/history", label: "History", icon: List },
   { href: "/budgets", label: "Budgets", icon: PieChart },
+  { href: "/income", label: "Income", icon: TrendingUp },
   { href: "/recurring", label: "Recurring", icon: RefreshCw },
   { href: "/categories", label: "Categories", icon: Tags },
   { href: "/settings", label: "Settings", icon: Settings },
