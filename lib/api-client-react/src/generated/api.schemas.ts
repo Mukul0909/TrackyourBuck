@@ -138,6 +138,19 @@ export interface DailySpend {
   count: number;
 }
 
+export interface RecurringPattern {
+  category: string;
+  icon: string;
+  color: string;
+  typicalAmount: number;
+  monthsSeen: string[];
+  occurrences: number;
+  confidence: number;
+  descriptions: string[];
+  transactionIds: number[];
+  allMarkedRecurring: boolean;
+}
+
 export interface DeleteResult {
   success: boolean;
 }
@@ -226,6 +239,14 @@ export type GetDailySpendParams = {
  * @nullable
  */
 month?: string | null;
+};
+
+export type GetRecurringPatternsParams = {
+/**
+ * Number of past months to analyse (default 6)
+ * @nullable
+ */
+months?: number | null;
 };
 
 export type ExportCsvParams = {

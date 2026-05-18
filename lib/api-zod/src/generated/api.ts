@@ -325,6 +325,28 @@ export const GetDailySpendResponse = zod.array(GetDailySpendResponseItem)
 
 
 /**
+ * @summary Detect recurring expense patterns
+ */
+export const GetRecurringPatternsQueryParams = zod.object({
+  "months": zod.coerce.number().nullish().describe('Number of past months to analyse (default 6)')
+})
+
+export const GetRecurringPatternsResponseItem = zod.object({
+  "category": zod.string(),
+  "icon": zod.string(),
+  "color": zod.string(),
+  "typicalAmount": zod.number(),
+  "monthsSeen": zod.array(zod.string()),
+  "occurrences": zod.number(),
+  "confidence": zod.number(),
+  "descriptions": zod.array(zod.string()),
+  "transactionIds": zod.array(zod.number()),
+  "allMarkedRecurring": zod.boolean()
+})
+export const GetRecurringPatternsResponse = zod.array(GetRecurringPatternsResponseItem)
+
+
+/**
  * @summary Export transactions as CSV
  */
 export const ExportCsvQueryParams = zod.object({

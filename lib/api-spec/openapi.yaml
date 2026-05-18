@@ -381,6 +381,27 @@ paths:
                 items:
                   $ref: "#/components/schemas/DailySpend"
 
+  /summary/recurring:
+    get:
+      operationId: getRecurringPatterns
+      tags: [summary]
+      summary: Detect recurring expense patterns
+      parameters:
+        - name: months
+          in: query
+          schema:
+            type: ["integer", "null"]
+          description: Number of past months to analyse (default 6)
+      responses:
+        "200":
+          description: Detected recurring patterns
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RecurringPattern"
+
   /export/csv:
     get:
       operationId: exportCsv
@@ -654,6 +675,37 @@ components:
           type: number
         count:
           type: integer
+
+    RecurringPattern:
+      type: object
+      required: [category, icon, color, typicalAmount, monthsSeen, occurrences, confidence, descriptions, transactionIds, allMarkedRecurring]
+      properties:
+        category:
+          type: string
+        icon:
+          type: string
+        color:
+          type: string
+        typicalAmount:
+          type: number
+        monthsSeen:
+          type: array
+          items:
+            type: string
+        occurrences:
+          type: integer
+        confidence:
+          type: number
+        descriptions:
+          type: array
+          items:
+            type: string
+        transactionIds:
+          type: array
+          items:
+            type: integer
+        allMarkedRecurring:
+          type: boolean
 
     DeleteResult:
       type: object

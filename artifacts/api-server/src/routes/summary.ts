@@ -273,4 +273,96 @@ router.get("/summary/daily", async (req, res): Promise<void> => {
   res.json(rows);
 });
 
+router.get("/summary/recurring", async (req, res): Promise<void> => {
+  const rawMonths = req.query.months;
+  const numMonths = rawMonths ? parseInt(String(rawMonths), 10) : 6;
+
+  const categories = await db.select().from(categoriesTable);
+  const catMap = new Map(categories.map((c) => [c.name, c]));
+
+  const now = new Date();
+  const cutoff = new Date(now.getFullYear(), now.getMonth() - numMonths, 1);
+  const cutoffStr = cutoff.toISOString().split("T")[0];
+
+  const txns = await db
+    .select()
+    .from(transactionsTable)
+    .where(gte(transactionsTable.date, cutoffStr))
+    .orderBy(transactionsTable.date);
+
+  // Group by category, then cluster by amount (within ±15%)
+  const byCat = new Map<string, typeof txns>();
+  for (const t of txns) {
+    const list = byCat.get(t.category) ?? [];
+    list.push(t);
+    byCat.set(t.category, list);
+  }
+
+  type Pattern = {
+    category: string;
+    icon: string;
+    color: string;
+    typicalAmount: number;
+    monthsSeen: string[];
+    occurrences: number;
+    confidence: number;
+    descriptions: string[];
+    transactionIds: number[];
+    allMarkedRecurring: boolean;
+  };
+
+  const patterns: Pattern[] = [];
+
+  for (const [cat, txList] of byCat.entries()) {
+    const info = catMap.get(cat);
+    const clustered: Array<typeof txns> = [];
+
+    for (const t of txList) {
+      const amt = Number(t.amount);
+      let placed = false;
+      for (const cluster of clustered) {
+        const ref = Number(cluster[0].amount);
+        const diff = Math.abs(amt - ref) / ref;
+        if (diff <= 0.15) {
+          cluster.push(t);
+          placed = true;
+          break;
+        }
+      }
+      if (!placed) clustered.push([t]);
+    }
+
+    for (const cluster of clustered) {
+      const months = [...new Set(cluster.map((t) => t.date.substring(0, 7)))];
+      if (months.length < 2) continue;
+
+      const amounts = cluster.map((t) => Number(t.amount));
+      const typicalAmount = amounts.reduce((s, a) => s + a, 0) / amounts.length;
+      const descriptions = [
+        ...new Set(cluster.map((t) => t.description).filter(Boolean) as string[]),
+      ].slice(0, 3);
+      const allMarkedRecurring = cluster.every((t) => t.isRecurring);
+      const confidence = Math.min(1, months.length / numMonths);
+
+      patterns.push({
+        category: cat,
+        icon: info?.icon ?? "💰",
+        color: info?.color ?? "#6366f1",
+        typicalAmount: Math.round(typicalAmount * 100) / 100,
+        monthsSeen: months.sort(),
+        occurrences: cluster.length,
+        confidence,
+        descriptions,
+        transactionIds: cluster.map((t) => t.id),
+        allMarkedRecurring,
+      });
+    }
+  }
+
+  // Sort by confidence desc, then by typicalAmount desc
+  patterns.sort((a, b) => b.confidence - a.confidence || b.typicalAmount - a.typicalAmount);
+
+  res.json(patterns);
+});
+
 export default router;

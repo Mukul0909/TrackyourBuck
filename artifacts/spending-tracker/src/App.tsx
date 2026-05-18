@@ -12,6 +12,7 @@ import History from "@/pages/history";
 import Budgets from "@/pages/budgets";
 import Categories from "@/pages/categories";
 import Settings from "@/pages/settings";
+import Recurring from "@/pages/recurring";
 
 const queryClient = new QueryClient();
 
@@ -24,6 +25,7 @@ function Router() {
         <Route path="/budgets" component={Budgets} />
         <Route path="/categories" component={Categories} />
         <Route path="/settings" component={Settings} />
+        <Route path="/recurring" component={Recurring} />
         <Route component={NotFound} />
       </Switch>
     </Layout>

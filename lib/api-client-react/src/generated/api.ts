@@ -33,12 +33,14 @@ import type {
   GetCategorySummaryParams,
   GetDailySpendParams,
   GetMonthlySummaryParams,
+  GetRecurringPatternsParams,
   GetTrendsParams,
   HealthStatus,
   ListBudgetsParams,
   ListTransactionsParams,
   MonthTrend,
   MonthlySummary,
+  RecurringPattern,
   Transaction,
   TransactionInput,
   TransactionList,
@@ -1347,6 +1349,90 @@ export function useGetDailySpend<TData = Awaited<ReturnType<typeof getDailySpend
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetDailySpendQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGetRecurringPatternsUrl = (params?: GetRecurringPatternsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/summary/recurring?${stringifiedParams}` : `/api/summary/recurring`
+}
+
+/**
+ * @summary Detect recurring expense patterns
+ */
+export const getRecurringPatterns = async (params?: GetRecurringPatternsParams, options?: RequestInit): Promise<RecurringPattern[]> => {
+
+  return customFetch<RecurringPattern[]>(getGetRecurringPatternsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetRecurringPatternsQueryKey = (params?: GetRecurringPatternsParams,) => {
+    return [
+    `/api/summary/recurring`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetRecurringPatternsQueryOptions = <TData = Awaited<ReturnType<typeof getRecurringPatterns>>, TError = ErrorType<unknown>>(params?: GetRecurringPatternsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRecurringPatterns>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetRecurringPatternsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getRecurringPatterns>>> = ({ signal }) => getRecurringPatterns(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRecurringPatterns>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetRecurringPatternsQueryResult = NonNullable<Awaited<ReturnType<typeof getRecurringPatterns>>>
+export type GetRecurringPatternsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Detect recurring expense patterns
+ */
+
+export function useGetRecurringPatterns<TData = Awaited<ReturnType<typeof getRecurringPatterns>>, TError = ErrorType<unknown>>(
+ params?: GetRecurringPatternsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRecurringPatterns>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetRecurringPatternsQueryOptions(params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
